@@ -20,7 +20,7 @@
 - [x] 11. Owner overview and my turfs. `feat: add owner overview and turfs`
 - [x] 12. Add and edit turf form. `feat: add turf form pages`
 - [x] 13. Booking requests. `feat: add booking requests page`
-- [ ] 14. Admin overview, users, payments. `feat: add admin pages`
+- [x] 14. Admin overview, users, payments. `feat: add admin pages`
 
 ## Phase 2: backend in TypeScript (turf-server)
 - [ ] 15. Express, TypeScript, Prisma schema, unique booking index. `chore: set up express and prisma`
