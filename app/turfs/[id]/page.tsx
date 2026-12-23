@@ -69,7 +69,7 @@ export default async function TurfDetailsPage({ params }: TurfDetailsPageProps) 
                   </span>
                 </div>
 
-                <h1 className="mt-3 font-heading text-3xl font-bold text-foreground">
+                <h1 className="mt-3 font-heading text-2xl font-bold text-foreground sm:text-3xl">
                   {turf.name}
                 </h1>
 

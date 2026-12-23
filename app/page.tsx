@@ -93,7 +93,7 @@ export default async function HomePage() {
             className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/50"
           />
           <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-            <h1 className="max-w-2xl font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
+            <h1 className="max-w-2xl font-heading text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
               Book your turf in minutes
             </h1>
             <p className="mt-4 max-w-xl text-base text-slate-200 sm:text-lg">

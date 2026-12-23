@@ -45,8 +45,28 @@ export default function OwnerTurfsPage() {
   }, []);
 
   useEffect(() => {
-    void loadTurfs();
-  }, [loadTurfs]);
+    let active = true;
+    getCurrentUser()
+      .then((current) => {
+        const ownerId =
+          current && current.role === "OWNER" ? current.id : "user-owner-1";
+        return getOwnerTurfs(ownerId);
+      })
+      .then((list) => {
+        if (!active) return;
+        setTurfs(list);
+        setError(null);
+      })
+      .catch(() => {
+        if (active) setError("Could not load your turfs. Please try again.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleDelete(turf: Turf) {
     setBusyId(turf.id);
@@ -72,7 +92,7 @@ export default function OwnerTurfsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-bold text-foreground">
+          <h1 className="font-heading text-2xl font-bold text-foreground sm:text-3xl">
             My turfs
           </h1>
           <p className="mt-1 text-sm text-foreground-secondary">

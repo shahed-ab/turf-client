@@ -39,6 +39,6 @@
 - [x] 26. Connect turfs and reviews. `feat: connect turfs and reviews`
 - [x] 27. Connect bookings and payment. `feat: connect bookings and payment`
 - [x] 28. Connect dashboards and admin. `feat: connect dashboards`
-- [ ] 29. Responsive and error states. `fix: responsive and error states`
+- [x] 29. Responsive and error states. `fix: responsive and error states`
 - [ ] 30. README as listed in docs/PRD.md. `docs: add README`
 - [ ] 31. USER TASK: test the live site (three roles, payment, double booking, blocked user, route reload).

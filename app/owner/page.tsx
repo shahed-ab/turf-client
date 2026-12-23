@@ -45,8 +45,34 @@ export default function OwnerOverviewPage() {
   }, []);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let active = true;
+    getCurrentUser()
+      .then((current) => {
+        const ownerId =
+          current && current.role === "OWNER" ? current.id : "user-owner-1";
+        return Promise.all([
+          Promise.resolve(current),
+          getOwnerStats(ownerId),
+          getBookings({ ownerId }),
+        ]);
+      })
+      .then(([current, ownerStats, list]) => {
+        if (!active) return;
+        setUser(current);
+        setStats(ownerStats);
+        setBookings(list);
+        setError(null);
+      })
+      .catch(() => {
+        if (active) setError("Could not load owner dashboard data.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const firstName =
     user && user.role === "OWNER" ? user.name.split(" ")[0] : "Farhan";
@@ -56,7 +82,7 @@ export default function OwnerOverviewPage() {
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-bold text-foreground">
+          <h1 className="font-heading text-2xl font-bold text-foreground sm:text-3xl">
             Overview
           </h1>
           <p className="mt-1 text-sm text-foreground-secondary">

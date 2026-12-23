@@ -117,8 +117,33 @@ export default function TurfListingClient() {
   }, [search, sport, area, priceKey, sort, page]);
 
   useEffect(() => {
-    void fetchTurfs();
-  }, [fetchTurfs]);
+    let active = true;
+    const range = priceRangeOptions.find((item) => item.key === priceKey);
+    getTurfs({
+      search,
+      sport,
+      area,
+      minPrice: range?.min,
+      maxPrice: range?.max,
+      sort,
+      page,
+      pageSize: PAGE_SIZE,
+    })
+      .then((data) => {
+        if (!active) return;
+        setResult(data);
+        setError(null);
+      })
+      .catch(() => {
+        if (active) setError("Could not load turfs. Please try again.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [search, sport, area, priceKey, sort, page]);
 
   useEffect(() => {
     syncUrl({ search, sport, area, price: priceKey, sort, page });

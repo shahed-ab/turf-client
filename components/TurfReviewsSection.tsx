@@ -115,8 +115,24 @@ export default function TurfReviewsSection({
   }, [turfId]);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let active = true;
+    Promise.all([getReviews(turfId), getCurrentUser()])
+      .then(([reviewList, user]) => {
+        if (!active) return;
+        setReviews(reviewList);
+        setCurrentUser(user);
+        setError(null);
+      })
+      .catch(() => {
+        if (active) setError("Could not load player reviews.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [turfId]);
 
   const userReview = currentUser
     ? reviews.find((review) => review.userId === currentUser.id) ?? null

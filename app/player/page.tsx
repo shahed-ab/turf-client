@@ -55,8 +55,34 @@ export default function PlayerOverviewPage() {
   }, []);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let active = true;
+    getCurrentUser()
+      .then((current) => {
+        const playerId =
+          current && current.role === "PLAYER" ? current.id : "user-player-1";
+        return Promise.all([
+          Promise.resolve(current),
+          getPlayerStats(playerId),
+          getBookings({ playerId }),
+        ]);
+      })
+      .then(([current, playerStats, list]) => {
+        if (!active) return;
+        setUser(current);
+        setStats(playerStats);
+        setBookings(list);
+        setError(null);
+      })
+      .catch(() => {
+        if (active) setError("Could not load your dashboard overview.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const nextMatch =
     bookings.find(
@@ -72,7 +98,7 @@ export default function PlayerOverviewPage() {
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-bold text-foreground">
+          <h1 className="font-heading text-2xl font-bold text-foreground sm:text-3xl">
             Overview
           </h1>
           <p className="mt-1 text-sm text-foreground-secondary">
