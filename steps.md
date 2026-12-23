@@ -16,7 +16,7 @@
 - [x] 7. Login and register with validation. `feat: add login and register pages`
 - [x] 8. Payment result page. `feat: add payment result page`
 - [x] 9. Dashboard layout with menu per role. `feat: add dashboard layout`
-- [ ] 10. Player overview and bookings. `feat: add player pages`
+- [x] 10. Player overview and bookings. `feat: add player pages`
 - [ ] 11. Owner overview and my turfs. `feat: add owner overview and turfs`
 - [ ] 12. Add and edit turf form. `feat: add turf form pages`
 - [ ] 13. Booking requests. `feat: add booking requests page`
