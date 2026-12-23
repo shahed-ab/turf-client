@@ -49,8 +49,26 @@ export default function TurfBookingPanel({ turf }: TurfBookingPanelProps) {
   }, [turf.id, date]);
 
   useEffect(() => {
-    void loadSlots();
-  }, [loadSlots]);
+    let active = true;
+    getTurfSlots(turf.id, date)
+      .then((data) => {
+        if (!active) return;
+        setSlots(data);
+        setError(null);
+        setSelectedHour(null);
+      })
+      .catch(() => {
+        if (active) {
+          setError("Could not load available slots. Please try again.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [turf.id, date]);
 
   const selectedSlot = slots.find((slot) => slot.hour === selectedHour) ?? null;
 
@@ -71,15 +89,17 @@ export default function TurfBookingPanel({ turf }: TurfBookingPanelProps) {
         date,
         startHour: selectedHour,
       });
-      await payBooking(booking.id);
-      router.push(
-        `/payment/result?status=success&bookingId=${encodeURIComponent(booking.id)}`
-      );
+      const { GatewayPageURL } = await payBooking(booking.id);
+      window.location.assign(GatewayPageURL);
     } catch (err) {
       const message =
         err instanceof Error
           ? err.message
           : "Payment could not be started. Please try again.";
+      if (message.toLowerCase().includes("authentication")) {
+        router.push(`/login?next=${encodeURIComponent(`/turfs/${turf.id}`)}`);
+        return;
+      }
       setToast({ variant: "error", message });
       await loadSlots();
     } finally {

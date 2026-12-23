@@ -210,149 +210,55 @@ export async function getBookings(filter?: {
   ownerId?: string;
   status?: BookingStatus | "ALL";
 }): Promise<Booking[]> {
-  await wait();
-  let result = [...bookings];
-
-  if (filter?.playerId) {
-    result = result.filter((item) => item.playerId === filter.playerId);
-  }
-  if (filter?.ownerId) {
-    const ownedTurfIds = new Set(
-      turfs
-        .filter((turf) => turf.ownerId === filter.ownerId)
-        .map((turf) => turf.id)
-    );
-    result = result.filter((item) => ownedTurfIds.has(item.turfId));
-  }
+  const params = new URLSearchParams();
   if (filter?.status && filter.status !== "ALL") {
-    result = result.filter((item) => item.status === filter.status);
+    params.set("status", filter.status);
   }
-
-  return result.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const qs = params.toString();
+  const data = await requestJson<{ items: Booking[] }>(
+    `/api/bookings${qs ? `?${qs}` : ""}`
+  );
+  return data.items;
 }
 
 export async function createBooking(
   input: CreateBookingInput
 ): Promise<Booking> {
-  await wait();
-  const turf = turfs.find((item) => item.id === input.turfId && item.isActive);
-  if (!turf) {
-    throw new Error("Turf not found.");
-  }
-
-  const conflict = bookings.some(
-    (item) =>
-      item.turfId === input.turfId &&
-      item.date === input.date &&
-      item.startHour === input.startHour &&
-      item.status !== "CANCELLED"
-  );
-  if (conflict) {
-    throw new Error("This slot is already booked.");
-  }
-
-  const player = currentUser ?? mockUsers[0];
-  const newBooking: Booking = {
-    id: `booking-${Date.now()}`,
-    turfId: turf.id,
-    turfName: turf.name,
-    turfArea: turf.area,
-    turfImageUrl: turf.imageUrl,
-    playerId: player.id,
-    playerName: player.name,
-    playerEmail: player.email,
-    date: input.date,
-    startHour: input.startHour,
-    endHour: input.startHour + 1,
-    slotLabel: formatSlotLabel(input.startHour),
-    totalAmount: turf.pricePerHour,
-    status: "PENDING",
-    paymentStatus: "PENDING",
-    expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
-    createdAt: new Date().toISOString(),
-  };
-
-  bookings = [newBooking, ...bookings];
-  return newBooking;
+  const data = await requestJson<{ booking: Booking }>("/api/bookings", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  return data.booking;
 }
 
-export async function payBooking(id: string): Promise<Booking> {
-  await wait();
-  const booking = bookings.find((item) => item.id === id);
-  if (!booking) {
-    throw new Error("Booking not found.");
-  }
-  const updated: Booking = {
-    ...booking,
-    status: "PAID",
-    paymentStatus: "PAID",
-    expiresAt: null,
-  };
-  bookings = bookings.map((item) => (item.id === id ? updated : item));
-
-  const newPayment: Payment = {
-    id: `pay-${Date.now()}`,
-    bookingId: updated.id,
-    userId: updated.playerId,
-    userName: updated.playerName,
-    turfName: updated.turfName,
-    transactionId: `TXN-TB-${Date.now()}`,
-    amount: updated.totalAmount,
-    method: "bKash",
-    status: "PAID",
-    paidAt: new Date().toISOString(),
-    createdAt: new Date().toISOString(),
-  };
-  payments = [newPayment, ...payments];
-
-  return updated;
+export async function payBooking(
+  id: string
+): Promise<{ GatewayPageURL: string; transactionId: string }> {
+  return requestJson<{ GatewayPageURL: string; transactionId: string }>(
+    `/api/bookings/${encodeURIComponent(id)}/pay`,
+    { method: "POST" }
+  );
 }
 
 export async function updateBookingStatus(
   id: string,
   status: BookingStatus
 ): Promise<Booking> {
-  await wait();
-  const booking = bookings.find((item) => item.id === id);
-  if (!booking) {
-    throw new Error("Booking not found.");
-  }
-
-  const paymentStatus =
-    status === "CANCELLED" && booking.paymentStatus === "PAID"
-      ? "REFUND_DUE"
-      : booking.paymentStatus;
-
-  const updated: Booking = {
-    ...booking,
-    status,
-    paymentStatus,
-    expiresAt: status === "CANCELLED" ? null : booking.expiresAt,
-  };
-
-  bookings = bookings.map((item) => (item.id === id ? updated : item));
-
-  if (paymentStatus === "REFUND_DUE") {
-    payments = payments.map((payment) =>
-      payment.bookingId === id
-        ? { ...payment, status: "REFUND_DUE" }
-        : payment
-    );
-  }
-
-  return updated;
+  const data = await requestJson<{ booking: Booking }>(
+    `/api/bookings/${encodeURIComponent(id)}/status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }
+  );
+  return data.booking;
 }
 
 export async function deleteBooking(id: string): Promise<void> {
-  await wait();
-  const booking = bookings.find((item) => item.id === id);
-  if (!booking) {
-    throw new Error("Booking not found.");
-  }
-  if (booking.status !== "CANCELLED" || booking.paymentStatus === "PAID") {
-    throw new Error("Only unpaid cancelled bookings can be deleted.");
-  }
-  bookings = bookings.filter((item) => item.id !== id);
+  await requestJson<{ message: string }>(
+    `/api/bookings/${encodeURIComponent(id)}`,
+    { method: "DELETE" }
+  );
 }
 
 // Reviews

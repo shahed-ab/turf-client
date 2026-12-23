@@ -38,7 +38,6 @@ export default function PaymentResultClient() {
 
   useEffect(() => {
     if (!bookingId) {
-      setLoading(false);
       return;
     }
     let active = true;
@@ -46,6 +45,9 @@ export default function PaymentResultClient() {
       .then((list) => {
         if (!active) return;
         setBooking(list.find((item) => item.id === bookingId) ?? null);
+      })
+      .catch(() => {
+        if (active) setBooking(null);
       })
       .finally(() => {
         if (active) setLoading(false);

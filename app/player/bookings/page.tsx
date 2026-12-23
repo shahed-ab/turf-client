@@ -78,17 +78,35 @@ export default function PlayerBookingsPage() {
   }, []);
 
   useEffect(() => {
-    void loadBookings();
-  }, [loadBookings]);
+    let active = true;
+    getCurrentUser()
+      .then((current) => {
+        const playerId =
+          current && current.role === "PLAYER" ? current.id : "user-player-1";
+        return getBookings({ playerId });
+      })
+      .then((list) => {
+        if (!active) return;
+        setBookings(list);
+        setError(null);
+      })
+      .catch(() => {
+        if (active) setError("Could not load your bookings. Please try again.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handlePay(id: string) {
     setBusyId(id);
     setToast(null);
     try {
-      await payBooking(id);
-      router.push(
-        `/payment/result?status=success&bookingId=${encodeURIComponent(id)}`
-      );
+      const { GatewayPageURL } = await payBooking(id);
+      window.location.assign(GatewayPageURL);
     } catch (err) {
       setToast({
         variant: "error",
