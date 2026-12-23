@@ -19,7 +19,7 @@
 - [x] 10. Player overview and bookings. `feat: add player pages`
 - [x] 11. Owner overview and my turfs. `feat: add owner overview and turfs`
 - [x] 12. Add and edit turf form. `feat: add turf form pages`
-- [ ] 13. Booking requests. `feat: add booking requests page`
+- [x] 13. Booking requests. `feat: add booking requests page`
 - [ ] 14. Admin overview, users, payments. `feat: add admin pages`
 
 ## Phase 2: backend in TypeScript (turf-server)
