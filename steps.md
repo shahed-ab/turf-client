@@ -18,7 +18,7 @@
 - [x] 9. Dashboard layout with menu per role. `feat: add dashboard layout`
 - [x] 10. Player overview and bookings. `feat: add player pages`
 - [x] 11. Owner overview and my turfs. `feat: add owner overview and turfs`
-- [ ] 12. Add and edit turf form. `feat: add turf form pages`
+- [x] 12. Add and edit turf form. `feat: add turf form pages`
 - [ ] 13. Booking requests. `feat: add booking requests page`
 - [ ] 14. Admin overview, users, payments. `feat: add admin pages`
 
