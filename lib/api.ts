@@ -1,10 +1,3 @@
-import {
-  mockBookings,
-  mockPayments,
-  mockReviews,
-  mockTurfs,
-  mockUsers,
-} from "./mock-data";
 import type {
   AdminStats,
   Booking,
@@ -25,16 +18,6 @@ import type {
   UpdateTurfInput,
   User,
 } from "./types";
-
-let users: User[] = [...mockUsers];
-let turfs: Turf[] = [...mockTurfs];
-let bookings: Booking[] = [...mockBookings];
-let payments: Payment[] = [...mockPayments];
-let reviews: Review[] = [...mockReviews];
-let currentUser: User | null = mockUsers[0];
-
-const wait = (ms = 80): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function requestJson<T>(
   url: string,
@@ -82,7 +65,6 @@ export async function login(input: LoginInput): Promise<User> {
     method: "POST",
     body: JSON.stringify(input),
   });
-  currentUser = data.user;
   return data.user;
 }
 
@@ -91,7 +73,6 @@ export async function register(input: RegisterInput): Promise<User> {
     method: "POST",
     body: JSON.stringify(input),
   });
-  currentUser = data.user;
   return data.user;
 }
 
@@ -99,16 +80,13 @@ export async function logout(): Promise<void> {
   await requestJson<{ message: string }>("/api/auth/logout", {
     method: "POST",
   });
-  currentUser = null;
 }
 
 export async function getCurrentUser(): Promise<User | null> {
   try {
     const data = await requestJson<{ user: User }>("/api/auth/me");
-    currentUser = data.user;
     return data.user;
   } catch {
-    currentUser = null;
     return null;
   }
 }
@@ -302,81 +280,41 @@ export async function deleteReview(id: string): Promise<void> {
 }
 
 // Stats
-export async function getPlayerStats(playerId?: string): Promise<PlayerStats> {
-  await wait();
-  const targetId = playerId ?? currentUser?.id ?? "user-player-1";
-  const mine = bookings.filter((item) => item.playerId === targetId);
-  return {
-    totalBookings: mine.length,
-    upcomingBookings: mine.filter(
-      (item) => item.status === "PAID" || item.status === "APPROVED"
-    ).length,
-    completedBookings: mine.filter((item) => item.status === "COMPLETED")
-      .length,
-    totalSpent: mine
-      .filter((item) => item.paymentStatus === "PAID")
-      .reduce((sum, item) => sum + item.totalAmount, 0),
-  };
+export async function getPlayerStats(_playerId?: string): Promise<PlayerStats> {
+  void _playerId;
+  return requestJson<PlayerStats>("/api/stats");
 }
 
-export async function getOwnerStats(ownerId?: string): Promise<OwnerStats> {
-  await wait();
-  const targetId = ownerId ?? currentUser?.id ?? "user-owner-1";
-  const ownedTurfs = turfs.filter(
-    (turf) => turf.ownerId === targetId && turf.isActive
-  );
-  const ownedIds = new Set(ownedTurfs.map((turf) => turf.id));
-  const ownerBookings = bookings.filter((item) => ownedIds.has(item.turfId));
-
-  return {
-    totalTurfs: ownedTurfs.length,
-    pendingRequests: ownerBookings.filter((item) => item.status === "PAID")
-      .length,
-    confirmedBookings: ownerBookings.filter(
-      (item) => item.status === "APPROVED" || item.status === "COMPLETED"
-    ).length,
-    totalRevenue: ownerBookings
-      .filter((item) => item.paymentStatus === "PAID")
-      .reduce((sum, item) => sum + item.totalAmount, 0),
-  };
+export async function getOwnerStats(_ownerId?: string): Promise<OwnerStats> {
+  void _ownerId;
+  return requestJson<OwnerStats>("/api/stats");
 }
 
 export async function getAdminStats(): Promise<AdminStats> {
-  await wait();
-  return {
-    totalUsers: users.length,
-    totalTurfs: turfs.filter((turf) => turf.isActive).length,
-    totalBookings: bookings.length,
-    totalRevenue: payments
-      .filter((payment) => payment.status === "PAID")
-      .reduce((sum, payment) => sum + payment.amount, 0),
-    refundDueAmount: payments
-      .filter((payment) => payment.status === "REFUND_DUE")
-      .reduce((sum, payment) => sum + payment.amount, 0),
-  };
+  return requestJson<AdminStats>("/api/stats");
 }
 
 // Admin
 export async function getAdminUsers(): Promise<User[]> {
-  await wait();
-  return [...users].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const data = await requestJson<{ items: User[] }>("/api/admin/users");
+  return data.items;
 }
 
 export async function toggleUserBlock(
   id: string,
   isBlocked: boolean
 ): Promise<User> {
-  await wait();
-  const existing = users.find((user) => user.id === id);
-  if (!existing) {
-    throw new Error("User not found.");
-  }
-  const updated: User = { ...existing, isBlocked };
-  users = users.map((user) => (user.id === id ? updated : user));
-  return updated;
+  const data = await requestJson<{ user: User }>(
+    `/api/admin/users/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ isBlocked }),
+    }
+  );
+  return data.user;
 }
 
 export async function getAdminPayments(): Promise<Payment[]> {
-  await wait();
-  return [...payments].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const data = await requestJson<{ items: Payment[] }>("/api/admin/payments");
+  return data.items;
 }
