@@ -8,3 +8,4 @@
 - Components get data only through functions in lib/api, never by importing mock files.
 - Never run git commit or git push. End with one commit message.
 - Reply in at most 5 lines: files changed, how to test, commit message.
+- Save tokens: this is the top priority. No long explanations, plans or summaries.
