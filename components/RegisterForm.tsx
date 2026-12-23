@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { EyeIcon, GoogleIcon } from "@/components/AuthShell";
+import { EyeIcon } from "@/components/AuthShell";
+import GoogleButton from "@/components/GoogleButton";
 import { Toast } from "@/components/States";
 import { register } from "@/lib/api";
 
@@ -34,7 +35,6 @@ export default function RegisterForm() {
 
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [googleNotice, setGoogleNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   function clearError(field: keyof FieldErrors) {
@@ -67,7 +67,6 @@ export default function RegisterForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
-    setGoogleNotice(null);
     if (!validate()) return;
 
     setSubmitting(true);
@@ -105,15 +104,6 @@ export default function RegisterForm() {
           variant="error"
           message={formError}
           onClose={() => setFormError(null)}
-          className="mt-5"
-        />
-      )}
-
-      {googleNotice && (
-        <Toast
-          variant="success"
-          message={googleNotice}
-          onClose={() => setGoogleNotice(null)}
           className="mt-5"
         />
       )}
@@ -390,18 +380,13 @@ export default function RegisterForm() {
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <button
-        type="button"
-        onClick={() =>
-          setGoogleNotice(
-            "Google login will connect to the backend in Phase 3."
-          )
-        }
-        className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-border-strong bg-surface text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
-      >
-        <GoogleIcon />
-        Continue with Google
-      </button>
+      <GoogleButton
+        role={role}
+        onSuccess={(user) => {
+          router.push(user.role === "OWNER" ? "/owner" : "/player");
+        }}
+        onError={(message) => setFormError(message)}
+      />
 
       <p className="mt-6 text-center text-sm text-foreground-secondary">
         Already have an account?{" "}

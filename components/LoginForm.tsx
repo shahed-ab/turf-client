@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { EyeIcon, GoogleIcon } from "@/components/AuthShell";
-import { Toast } from "@/components/States";
+import { EyeIcon } from "@/components/AuthShell";
+import GoogleButton from "@/components/GoogleButton";
 import { login } from "@/lib/api";
 import type { Role } from "@/lib/types";
 
@@ -29,7 +29,6 @@ export default function LoginForm() {
     password?: string;
   }>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [googleNotice, setGoogleNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   function validate(): boolean {
@@ -47,7 +46,6 @@ export default function LoginForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
-    setGoogleNotice(null);
     if (!validate()) return;
 
     setSubmitting(true);
@@ -105,15 +103,6 @@ export default function LoginForm() {
             <p className="mt-0.5 text-xs text-danger-fg/90">{formError}</p>
           </div>
         </div>
-      )}
-
-      {googleNotice && (
-        <Toast
-          variant="success"
-          message={googleNotice}
-          onClose={() => setGoogleNotice(null)}
-          className="mt-5"
-        />
       )}
 
       <form
@@ -216,18 +205,16 @@ export default function LoginForm() {
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <button
-        type="button"
-        onClick={() =>
-          setGoogleNotice(
-            "Google login will connect to the backend in Phase 3."
-          )
-        }
-        className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-border-strong bg-surface text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
-      >
-        <GoogleIcon />
-        Continue with Google
-      </button>
+      <GoogleButton
+        onSuccess={(user) => {
+          const safeNext =
+            nextPath && nextPath.startsWith("/")
+              ? nextPath
+              : roleHome[user.role];
+          router.push(safeNext);
+        }}
+        onError={(message) => setFormError(message)}
+      />
 
       <p className="mt-6 text-center text-sm text-foreground-secondary">
         Don&apos;t have an account?{" "}

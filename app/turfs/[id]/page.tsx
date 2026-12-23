@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { NotFoundState } from "@/components/States";
@@ -18,32 +19,27 @@ interface TurfDetailsPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function TurfDetailsPage({ params }: TurfDetailsPageProps) {
+async function TurfDetailsContent({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
   const turf = await getTurfById(id);
 
+  if (!turf) {
+    return (
+      <div className="mt-6">
+        <NotFoundState
+          title="Turf not found"
+          description="This turf may have been removed or the link is incorrect."
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <Navbar />
-
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <Link
-          href="/turfs"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground-secondary transition-colors hover:text-foreground"
-        >
-          <span aria-hidden="true">←</span>
-          Back to browse turfs
-        </Link>
-
-        {!turf ? (
-          <div className="mt-6">
-            <NotFoundState
-              title="Turf not found"
-              description="This turf may have been removed or the link is incorrect."
-            />
-          </div>
-        ) : (
-          <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px]">
+    <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px]">
             <div className="space-y-6">
               <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-xs">
                 <img
@@ -140,7 +136,33 @@ export default async function TurfDetailsPage({ params }: TurfDetailsPageProps) 
 
             <TurfBookingPanel turf={turf} />
           </div>
-        )}
+  );
+}
+
+export default function TurfDetailsPage({ params }: TurfDetailsPageProps) {
+  return (
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <Navbar />
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <Link
+          href="/turfs"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground-secondary transition-colors hover:text-foreground"
+        >
+          <span aria-hidden="true">←</span>
+          Back to browse turfs
+        </Link>
+
+        <Suspense
+          fallback={
+            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
+              <div className="h-96 animate-pulse rounded-xl bg-surface-muted" />
+              <div className="h-80 animate-pulse rounded-xl bg-surface-muted" />
+            </div>
+          }
+        >
+          <TurfDetailsContent params={params} />
+        </Suspense>
       </main>
 
       <Footer />

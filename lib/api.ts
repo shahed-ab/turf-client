@@ -76,6 +76,17 @@ export async function register(input: RegisterInput): Promise<User> {
   return data.user;
 }
 
+export async function loginWithGoogle(
+  idToken: string,
+  role: "PLAYER" | "OWNER" = "PLAYER"
+): Promise<User> {
+  const data = await requestJson<{ user: User }>("/api/auth/google", {
+    method: "POST",
+    body: JSON.stringify({ idToken, role }),
+  });
+  return data.user;
+}
+
 export async function logout(): Promise<void> {
   await requestJson<{ message: string }>("/api/auth/logout", {
     method: "POST",

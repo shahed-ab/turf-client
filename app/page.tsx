@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import Footer from "@/components/Footer";
 import HeroSearch from "@/components/HeroSearch";
 import Navbar from "@/components/Navbar";
-import { EmptyState } from "@/components/States";
+import { EmptyState, TurfGridSkeleton } from "@/components/States";
 import TurfCard from "@/components/TurfCard";
 import { getFeaturedTurfs } from "@/lib/api";
 
@@ -72,9 +73,28 @@ const steps = [
   },
 ];
 
-export default async function HomePage() {
+async function FeaturedTurfsList() {
   const featuredTurfs = await getFeaturedTurfs();
+  if (featuredTurfs.length === 0) {
+    return (
+      <EmptyState
+        title="No featured turfs yet"
+        description="Browse all available venues to book your next match."
+        actionLabel="Browse turfs"
+        actionHref="/turfs"
+      />
+    );
+  }
+  return (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {featuredTurfs.map((turf) => (
+        <TurfCard key={turf.id} turf={turf} />
+      ))}
+    </div>
+  );
+}
 
+export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
@@ -126,20 +146,9 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-8">
-            {featuredTurfs.length === 0 ? (
-              <EmptyState
-                title="No featured turfs yet"
-                description="Browse all available venues to book your next match."
-                actionLabel="Browse turfs"
-                actionHref="/turfs"
-              />
-            ) : (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {featuredTurfs.map((turf) => (
-                  <TurfCard key={turf.id} turf={turf} />
-                ))}
-              </div>
-            )}
+            <Suspense fallback={<TurfGridSkeleton count={4} />}>
+              <FeaturedTurfsList />
+            </Suspense>
           </div>
         </section>
 
