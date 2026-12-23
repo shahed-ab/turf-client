@@ -36,7 +36,7 @@
 
 ## Phase 3: integration and release
 - [x] 25. Connect auth and protect routes. `feat: connect auth and protect routes`
-- [ ] 26. Connect turfs and reviews. `feat: connect turfs and reviews`
+- [x] 26. Connect turfs and reviews. `feat: connect turfs and reviews`
 - [ ] 27. Connect bookings and payment. `feat: connect bookings and payment`
 - [ ] 28. Connect dashboards and admin. `feat: connect dashboards`
 - [ ] 29. Responsive and error states. `fix: responsive and error states`

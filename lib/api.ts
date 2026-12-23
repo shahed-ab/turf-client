@@ -40,8 +40,16 @@ export async function requestJson<T>(
   url: string,
   init?: RequestInit
 ): Promise<T> {
-  const res = await fetch(url, {
+  const base =
+    typeof window === "undefined"
+      ? (process.env.API_SERVER_URL ?? "http://localhost:5000").replace(
+          /\/$/,
+          ""
+        )
+      : "";
+  const res = await fetch(`${base}${url}`, {
     credentials: "include",
+    cache: "no-store",
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -109,178 +117,90 @@ export async function getCurrentUser(): Promise<User | null> {
 export async function getTurfs(
   query: TurfQuery = {}
 ): Promise<PaginatedResult<Turf>> {
-  await wait();
-  const search = query.search?.trim().toLowerCase() ?? "";
-  const area = query.area?.trim().toLowerCase() ?? "";
-  const sport = query.sport ?? "ALL";
-  const page = Math.max(1, query.page ?? 1);
-  const pageSize = Math.max(1, query.pageSize ?? 6);
+  const params = new URLSearchParams();
+  if (query.search?.trim()) params.set("search", query.search.trim());
+  if (query.sport && query.sport !== "ALL") params.set("sport", query.sport);
+  if (query.area?.trim()) params.set("area", query.area.trim());
+  if (query.minPrice !== undefined)
+    params.set("minPrice", String(query.minPrice));
+  if (query.maxPrice !== undefined)
+    params.set("maxPrice", String(query.maxPrice));
+  if (query.sort) params.set("sort", query.sort);
+  if (query.page) params.set("page", String(query.page));
+  if (query.pageSize) params.set("pageSize", String(query.pageSize));
 
-  let filtered = turfs.filter((turf) => turf.isActive);
-
-  if (search) {
-    filtered = filtered.filter(
-      (turf) =>
-        turf.name.toLowerCase().includes(search) ||
-        turf.area.toLowerCase().includes(search) ||
-        turf.address.toLowerCase().includes(search)
-    );
-  }
-  if (sport !== "ALL") {
-    filtered = filtered.filter((turf) => turf.sport === sport);
-  }
-  if (area) {
-    filtered = filtered.filter((turf) =>
-      turf.area.toLowerCase().includes(area)
-    );
-  }
-  if (query.minPrice !== undefined) {
-    filtered = filtered.filter((turf) => turf.pricePerHour >= query.minPrice!);
-  }
-  if (query.maxPrice !== undefined) {
-    filtered = filtered.filter((turf) => turf.pricePerHour <= query.maxPrice!);
-  }
-
-  switch (query.sort) {
-    case "price_asc":
-      filtered = [...filtered].sort((a, b) => a.pricePerHour - b.pricePerHour);
-      break;
-    case "price_desc":
-      filtered = [...filtered].sort((a, b) => b.pricePerHour - a.pricePerHour);
-      break;
-    case "rating_desc":
-      filtered = [...filtered].sort((a, b) => b.rating - a.rating);
-      break;
-    default:
-      filtered = [...filtered].sort(
-        (a, b) => Number(b.isFeatured) - Number(a.isFeatured) || b.rating - a.rating
-      );
-      break;
-  }
-
-  const total = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const start = (safePage - 1) * pageSize;
-
-  return {
-    items: filtered.slice(start, start + pageSize),
-    total,
-    page: safePage,
-    pageSize,
-    totalPages,
-  };
+  const qs = params.toString();
+  return requestJson<PaginatedResult<Turf>>(
+    `/api/turfs${qs ? `?${qs}` : ""}`
+  );
 }
 
 export async function getFeaturedTurfs(): Promise<Turf[]> {
-  await wait();
-  return turfs.filter((turf) => turf.isActive && turf.isFeatured).slice(0, 4);
+  try {
+    const data = await requestJson<PaginatedResult<Turf>>(
+      "/api/turfs?featured=true&pageSize=4"
+    );
+    return data.items;
+  } catch {
+    return [];
+  }
 }
 
 export async function getTurfById(id: string): Promise<Turf | null> {
-  await wait();
-  return turfs.find((turf) => turf.id === id && turf.isActive) ?? null;
+  try {
+    const data = await requestJson<{ turf: Turf }>(
+      `/api/turfs/${encodeURIComponent(id)}`
+    );
+    return data.turf;
+  } catch {
+    return null;
+  }
 }
 
 export async function getTurfSlots(
   turfId: string,
   date: string
 ): Promise<TimeSlot[]> {
-  await wait();
-  const turf = turfs.find((item) => item.id === turfId && item.isActive);
-  if (!turf) {
-    return [];
-  }
-
-  const now = new Date();
-  const bdNow = new Date(
-    now.toLocaleString("en-US", { timeZone: "Asia/Dhaka" })
+  const data = await requestJson<{ items: TimeSlot[] }>(
+    `/api/turfs/${encodeURIComponent(turfId)}/slots?date=${encodeURIComponent(date)}`
   );
-  const todayStr = bdNow.toISOString().slice(0, 10);
-  const currentHour = bdNow.getHours();
-
-  const takenHours = new Set(
-    bookings
-      .filter(
-        (booking) =>
-          booking.turfId === turfId &&
-          booking.date === date &&
-          booking.status !== "CANCELLED"
-      )
-      .map((booking) => booking.startHour)
-  );
-
-  const slots: TimeSlot[] = [];
-  for (let hour = turf.openHour; hour < turf.closeHour; hour += 1) {
-    const isPast =
-      date < todayStr || (date === todayStr && hour <= currentHour);
-    const isBooked = takenHours.has(hour);
-
-    slots.push({
-      hour,
-      label: formatSlotLabel(hour),
-      availability: isPast ? "PAST" : isBooked ? "BOOKED" : "AVAILABLE",
-      price: turf.pricePerHour,
-    });
-  }
-
-  return slots;
+  return data.items;
 }
 
-export async function getOwnerTurfs(ownerId?: string): Promise<Turf[]> {
-  await wait();
-  const targetOwnerId = ownerId ?? currentUser?.id ?? "user-owner-1";
-  return turfs.filter(
-    (turf) => turf.ownerId === targetOwnerId && turf.isActive
-  );
+export async function getOwnerTurfs(_ownerId?: string): Promise<Turf[]> {
+  void _ownerId;
+  const data = await requestJson<{ items: Turf[] }>("/api/owner/turfs");
+  return data.items;
 }
 
 export async function createTurf(input: CreateTurfInput): Promise<Turf> {
-  await wait();
-  const owner = currentUser?.role === "OWNER" ? currentUser : mockUsers[3];
-  const newTurf: Turf = {
-    id: `turf-${Date.now()}`,
-    ownerId: owner.id,
-    ownerName: owner.name,
-    name: input.name.trim(),
-    sport: input.sport,
-    area: input.area.trim(),
-    address: input.address.trim(),
-    city: input.city?.trim() || "Dhaka",
-    pricePerHour: input.pricePerHour,
-    rating: 0,
-    reviewCount: 0,
-    description: input.description.trim(),
-    amenities: input.amenities,
-    imageUrl: input.imageUrl.trim(),
-    openHour: input.openHour,
-    closeHour: input.closeHour,
-    isActive: true,
-    isFeatured: false,
-    createdAt: new Date().toISOString(),
-  };
-  turfs = [newTurf, ...turfs];
-  return newTurf;
+  const data = await requestJson<{ turf: Turf }>("/api/turfs", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  return data.turf;
 }
 
 export async function updateTurf(
   id: string,
   input: UpdateTurfInput
 ): Promise<Turf> {
-  await wait();
-  const index = turfs.findIndex((turf) => turf.id === id);
-  if (index === -1) {
-    throw new Error("Turf not found.");
-  }
-  const updated: Turf = { ...turfs[index], ...input };
-  turfs = turfs.map((turf, idx) => (idx === index ? updated : turf));
-  return updated;
+  const data = await requestJson<{ turf: Turf }>(
+    `/api/turfs/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }
+  );
+  return data.turf;
 }
 
 export async function deleteTurf(id: string): Promise<void> {
-  await wait();
-  turfs = turfs.map((turf) =>
-    turf.id === id ? { ...turf, isActive: false } : turf
+  await requestJson<{ message: string }>(
+    `/api/turfs/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+    }
   );
 }
 
@@ -437,33 +357,18 @@ export async function deleteBooking(id: string): Promise<void> {
 
 // Reviews
 export async function getReviews(turfId: string): Promise<Review[]> {
-  await wait();
-  return reviews
-    .filter((item) => item.turfId === turfId)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const data = await requestJson<{ items: Review[] }>(
+    `/api/reviews?turfId=${encodeURIComponent(turfId)}`
+  );
+  return data.items;
 }
 
 export async function createReview(input: CreateReviewInput): Promise<Review> {
-  await wait();
-  const player = currentUser ?? mockUsers[0];
-  const existing = reviews.find(
-    (item) => item.turfId === input.turfId && item.userId === player.id
-  );
-  if (existing) {
-    throw new Error("You have already reviewed this turf.");
-  }
-
-  const newReview: Review = {
-    id: `rev-${Date.now()}`,
-    turfId: input.turfId,
-    userId: player.id,
-    userName: player.name,
-    rating: input.rating,
-    comment: input.comment.trim(),
-    createdAt: new Date().toISOString(),
-  };
-  reviews = [newReview, ...reviews];
-  return newReview;
+  const data = await requestJson<{ review: Review }>("/api/reviews", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  return data.review;
 }
 
 export async function updateReview(
@@ -471,19 +376,23 @@ export async function updateReview(
   rating: number,
   comment: string
 ): Promise<Review> {
-  await wait();
-  const existing = reviews.find((item) => item.id === id);
-  if (!existing) {
-    throw new Error("Review not found.");
-  }
-  const updated: Review = { ...existing, rating, comment: comment.trim() };
-  reviews = reviews.map((item) => (item.id === id ? updated : item));
-  return updated;
+  const data = await requestJson<{ review: Review }>(
+    `/api/reviews/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ rating, comment }),
+    }
+  );
+  return data.review;
 }
 
 export async function deleteReview(id: string): Promise<void> {
-  await wait();
-  reviews = reviews.filter((item) => item.id !== id);
+  await requestJson<{ message: string }>(
+    `/api/reviews/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+    }
+  );
 }
 
 // Stats
