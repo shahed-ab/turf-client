@@ -1,69 +1,198 @@
-import Image from "next/image";
+import Link from "next/link";
+import Footer from "@/components/Footer";
+import HeroSearch from "@/components/HeroSearch";
+import Navbar from "@/components/Navbar";
+import { EmptyState } from "@/components/States";
+import TurfCard from "@/components/TurfCard";
+import { getFeaturedTurfs } from "@/lib/api";
 
-export default function Home() {
+const steps = [
+  {
+    title: "1. Pick your turf & sport",
+    description:
+      "Filter verified pitches by area, sport, lighting, and hourly rate.",
+    icon: (
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+    ),
+  },
+  {
+    title: "2. Choose an open hour",
+    description:
+      "Check real-time slot availability for tonight or the weekend.",
+    icon: (
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </svg>
+    ),
+  },
+  {
+    title: "3. Pay & play on time",
+    description:
+      "Lock your slot via bKash, Nagad, or card and get instant confirmation.",
+    icon: (
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    ),
+  },
+];
+
+export default async function HomePage() {
+  const featuredTurfs = await getFeaturedTurfs();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <Navbar />
+
+      <main className="flex-1">
+        {/* Hero */}
+        <section className="relative overflow-hidden bg-slate-900">
+          <img
+            src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1600&q=80"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover opacity-35"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/50"
+          />
+          <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+            <h1 className="max-w-2xl font-heading text-4xl font-bold tracking-tight text-white sm:text-5xl">
+              Book your turf in minutes
+            </h1>
+            <p className="mt-4 max-w-xl text-base text-slate-200 sm:text-lg">
+              Compare verified football, futsal, and box cricket pitches across
+              Bangladesh with transparent hourly rates in Taka and instant slot
+              confirmation.
+            </p>
+            <HeroSearch />
+          </div>
+        </section>
+
+        {/* Featured turfs */}
+        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="font-heading text-2xl font-bold text-foreground sm:text-3xl">
+                Featured turfs
+              </h2>
+              <p className="mt-1 text-sm text-foreground-secondary">
+                Top-rated pitches ready for evening and weekend matches.
+              </p>
+            </div>
+            <Link
+              href="/turfs"
+              className="inline-flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:text-primary-hover"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              Browse all turfs
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+
+          <div className="mt-8">
+            {featuredTurfs.length === 0 ? (
+              <EmptyState
+                title="No featured turfs yet"
+                description="Browse all available venues to book your next match."
+                actionLabel="Browse turfs"
+                actionHref="/turfs"
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {featuredTurfs.map((turf) => (
+                  <TurfCard key={turf.id} turf={turf} />
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section className="border-y border-border bg-surface py-14">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <h2 className="font-heading text-2xl font-bold text-foreground sm:text-3xl">
+              How it works
+            </h2>
+            <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
+              {steps.map((step) => (
+                <div key={step.title} className="flex items-start gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary">
+                    {step.icon}
+                  </div>
+                  <div>
+                    <h3 className="font-heading text-base font-semibold text-foreground">
+                      {step.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-foreground-secondary">
+                      {step.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Owner CTA */}
+        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-6 rounded-xl bg-primary px-6 py-10 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-12">
+            <div className="max-w-xl">
+              <h2 className="font-heading text-2xl font-bold sm:text-3xl">
+                Own a sports turf in Bangladesh?
+              </h2>
+              <p className="mt-2 text-sm text-green-100 sm:text-base">
+                List your venue on TurfBook to fill off-peak hours, manage
+                hourly bookings online, and receive verified payouts without
+                phone tag.
+              </p>
+            </div>
+            <Link
+              href="/register?role=OWNER"
+              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-surface px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+              Register your turf
+            </Link>
+          </div>
+        </section>
       </main>
+
+      <Footer />
     </div>
   );
 }

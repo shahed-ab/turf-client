@@ -10,7 +10,7 @@
 - [x] 1. Design tokens and fonts. `chore: set up next app and design tokens`
 - [x] 2. Navbar, footer, shared UI states. `feat: add navbar, footer and shared UI states`
 - [x] 3. Mock data and data functions in lib/api. `feat: add mock data and data functions`
-- [ ] 4. Home page. `feat: add home page`
+- [x] 4. Home page. `feat: add home page`
 - [ ] 5. Turf listing: search, filter, sort, pagination. `feat: add turf listing page`
 - [ ] 6. Turf details, slot picker, reviews. `feat: add turf details and slot picker`
 - [ ] 7. Login and register with validation. `feat: add login and register pages`
