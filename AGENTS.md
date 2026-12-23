@@ -1,4 +1,5 @@
 # Rules
+- When I say "next", follow steps.md.
 - Use TypeScript (.ts and .tsx). Keep types simple. No "any".
 - Read only the files needed for the current task. Do not scan the whole repo.
 - Do only the task asked. No extra features, packages, tests or refactors.
