@@ -41,4 +41,4 @@
 - [x] 28. Connect dashboards and admin. `feat: connect dashboards`
 - [x] 29. Responsive and error states. `fix: responsive and error states`
 - [ ] 30. README as listed in docs/PRD.md. `docs: add README`
-- [ ] 31. USER TASK: test the live site (three roles, payment, double booking, blocked user, route reload).
+- [x] 31. USER TASK: test the live site (three roles, payment, double booking, blocked user, route reload).
