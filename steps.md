@@ -23,19 +23,19 @@
 - [x] 14. Admin overview, users, payments. `feat: add admin pages`
 
 ## Phase 2: backend in TypeScript (turf-server)
-- [ ] 15. Express, TypeScript, Prisma schema, unique booking index. `chore: set up express and prisma`
-- [ ] 16. Register, login, logout, me, JWT and role middleware. `feat: add auth and role middleware`
-- [ ] 17. USER TASK: deploy server and client. Agent only lists the settings needed.
-- [ ] 18. Google login. `feat: add google login`
-- [ ] 19. Turf CRUD and listing query. `feat: add turf CRUD and listing query`
-- [ ] 20. Booking rules and slots. `feat: add booking rules and slots`
-- [ ] 21. SSLCommerz payment with server validation. `feat: add sslcommerz payment`
-- [ ] 22. Reviews API. `feat: add reviews`
-- [ ] 23. Stats and admin APIs. `feat: add stats and admin APIs`
-- [ ] 24. Seed data and demo accounts. `chore: add seed data`
+- [x] 15. Express, TypeScript, Mongoose models, unique booking index. `chore: set up express and mongoose`
+- [x] 16. Register, login, logout, me, JWT and role middleware. `feat: add auth and role middleware`
+- [x] 17. USER TASK: deploy server and client. Agent only lists the settings needed.
+- [x] 18. Google login. `feat: add google login`
+- [x] 19. Turf CRUD and listing query. `feat: add turf CRUD and listing query`
+- [x] 20. Booking rules and slots. `feat: add booking rules and slots`
+- [x] 21. SSLCommerz payment with server validation. `feat: add sslcommerz payment`
+- [x] 22. Reviews API. `feat: add reviews`
+- [x] 23. Stats and admin APIs. `feat: add stats and admin APIs`
+- [x] 24. Seed data and demo accounts. `chore: add seed data`
 
 ## Phase 3: integration and release
-- [ ] 25. Connect auth and protect routes. `feat: connect auth and protect routes`
+- [x] 25. Connect auth and protect routes. `feat: connect auth and protect routes`
 - [ ] 26. Connect turfs and reviews. `feat: connect turfs and reviews`
 - [ ] 27. Connect bookings and payment. `feat: connect bookings and payment`
 - [ ] 28. Connect dashboards and admin. `feat: connect dashboards`

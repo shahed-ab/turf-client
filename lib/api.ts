@@ -36,6 +36,27 @@ let currentUser: User | null = mockUsers[0];
 const wait = (ms = 80): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
+export async function requestJson<T>(
+  url: string,
+  init?: RequestInit
+): Promise<T> {
+  const res = await fetch(url, {
+    credentials: "include",
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
+  });
+  const data = (await res.json().catch(() => ({}))) as T & {
+    message?: string;
+  };
+  if (!res.ok) {
+    throw new Error(data.message || "Request failed.");
+  }
+  return data;
+}
+
 export function formatHour(hour: number): string {
   const normalized = hour % 24;
   const suffix = normalized >= 12 ? "PM" : "AM";
@@ -49,51 +70,39 @@ export function formatSlotLabel(startHour: number): string {
 
 // Auth
 export async function login(input: LoginInput): Promise<User> {
-  await wait();
-  const user = users.find(
-    (item) => item.email.toLowerCase() === input.email.trim().toLowerCase()
-  );
-  if (!user) {
-    throw new Error("Invalid email or password.");
-  }
-  if (user.isBlocked) {
-    throw new Error("Your account has been blocked by an administrator.");
-  }
-  currentUser = user;
-  return user;
+  const data = await requestJson<{ user: User }>("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  currentUser = data.user;
+  return data.user;
 }
 
 export async function register(input: RegisterInput): Promise<User> {
-  await wait();
-  const exists = users.some(
-    (item) => item.email.toLowerCase() === input.email.trim().toLowerCase()
-  );
-  if (exists) {
-    throw new Error("An account with this email already exists.");
-  }
-  const newUser: User = {
-    id: `user-${Date.now()}`,
-    name: input.name.trim(),
-    email: input.email.trim().toLowerCase(),
-    phone: input.phone.trim(),
-    role: input.role,
-    isBlocked: false,
-    avatarUrl: null,
-    createdAt: new Date().toISOString(),
-  };
-  users = [newUser, ...users];
-  currentUser = newUser;
-  return newUser;
+  const data = await requestJson<{ user: User }>("/api/auth/register", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  currentUser = data.user;
+  return data.user;
 }
 
 export async function logout(): Promise<void> {
-  await wait(40);
+  await requestJson<{ message: string }>("/api/auth/logout", {
+    method: "POST",
+  });
   currentUser = null;
 }
 
 export async function getCurrentUser(): Promise<User | null> {
-  await wait(40);
-  return currentUser;
+  try {
+    const data = await requestJson<{ user: User }>("/api/auth/me");
+    currentUser = data.user;
+    return data.user;
+  } catch {
+    currentUser = null;
+    return null;
+  }
 }
 
 // Turfs

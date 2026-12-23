@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { BrandLogo } from "@/components/Navbar";
+import { AccessDeniedState } from "@/components/States";
 import { getCurrentUser, logout } from "@/lib/api";
 import type { Role, User } from "@/lib/types";
 
@@ -24,6 +25,12 @@ const defaultNames: Record<Role, string> = {
   PLAYER: "Tanvir Ahmed",
   OWNER: "Farhan Chowdhury",
   ADMIN: "Nusrat Jahan",
+};
+
+const roleHome: Record<Role, string> = {
+  PLAYER: "/player",
+  OWNER: "/owner",
+  ADMIN: "/admin",
 };
 
 const gridIcon = (
@@ -157,16 +164,28 @@ export default function DashboardShell({
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
 
   useEffect(() => {
     let active = true;
-    getCurrentUser().then((current) => {
-      if (active) setUser(current);
-    });
+    getCurrentUser()
+      .then((current) => {
+        if (!active) return;
+        if (!current) {
+          router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+          return;
+        }
+        setUser(current);
+        setCheckingAuth(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [pathname, router]);
 
   const items = menuByRole[role];
   const displayName =
@@ -326,7 +345,23 @@ export default function DashboardShell({
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-          {children}
+          {checkingAuth ? (
+            <div className="space-y-6" role="status" aria-label="Checking session">
+              <div className="h-9 w-48 animate-pulse rounded-lg bg-surface-muted" />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[1, 2, 3, 4].map((n) => (
+                  <div
+                    key={n}
+                    className="h-28 animate-pulse rounded-xl bg-surface-muted"
+                  />
+                ))}
+              </div>
+            </div>
+          ) : user && user.role !== role ? (
+            <AccessDeniedState dashboardHref={roleHome[user.role]} />
+          ) : (
+            children
+          )}
         </main>
       </div>
     </div>

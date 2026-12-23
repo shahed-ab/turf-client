@@ -1,7 +1,7 @@
 TurfBook: PRD and build plan
 1. Product
 Players book turfs by the hour and pay online. Owners manage turfs and approve bookings. Admins manage users and see payments. The main goal is to meet every requirement of Hiring Task 1.
-Stack: Next.js (App Router) and Tailwind in turf-client; Express, Prisma 6, PostgreSQL and Zod in turf-server; SSLCommerz sandbox; Google login.
+Stack: Next.js (App Router) and Tailwind in turf-client; Express, Mongoose, MongoDB and Zod in turf-server; SSLCommerz sandbox; Google login.
 Not building: maps, chat, wallet, photo galleries, automatic refunds, dark mode.
 2. Roles and pages
 Role	Routes
@@ -53,7 +53,7 @@ Phase 1: frontend with mock data (time-box to 1 day)
 13.  feat: add booking requests page
 14.  feat: add admin pages
 Phase 2: backend
-1.  chore: set up express, prisma and schema
+1.  chore: set up express, mongoose and models
 2.  feat: add auth and role middleware
 3.  feat: add google login
 4.  feat: add turf CRUD and listing query
@@ -78,13 +78,13 @@ Final check on the live site: all three roles, a sandbox payment, double booking
 - Do not open the browser, take screenshots or run dev servers. I test myself.
 - Edit only the changed lines. Do not rewrite whole files.
 - Follow docs/PRD.md and DESIGN.md. Read only the section you need.
-- Mock data must use the same field names as prisma/schema.prisma.
+- Mock data must use the same field names as turf-server/src/models.
 - Components get data only through functions in lib/api, never by importing mock files.
 - Never run git commit or git push. End with one commit message.
 - Reply in at most 5 lines: files changed, how to test, commit message.
 8. Saving tokens in Antigravity
 • Start a new chat for each task, so old history is not resent.
-• Save this doc as docs/PRD.md in both repos. Copy schema.prisma into turf-client/prisma/ for field names.
+• Save this doc as docs/PRD.md in both repos. Field names come from src/models.
 • Attach only the Stitch screen and files that the task needs.
 • Use a lighter model for UI pages and a stronger one for auth, booking and payment.
 • Paste only the relevant error lines, not the whole log.
