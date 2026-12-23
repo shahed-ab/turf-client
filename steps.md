@@ -13,7 +13,7 @@
 - [x] 4. Home page. `feat: add home page`
 - [x] 5. Turf listing: search, filter, sort, pagination. `feat: add turf listing page`
 - [x] 6. Turf details, slot picker, reviews. `feat: add turf details and slot picker`
-- [ ] 7. Login and register with validation. `feat: add login and register pages`
+- [x] 7. Login and register with validation. `feat: add login and register pages`
 - [ ] 8. Payment result page. `feat: add payment result page`
 - [ ] 9. Dashboard layout with menu per role. `feat: add dashboard layout`
 - [ ] 10. Player overview and bookings. `feat: add player pages`
