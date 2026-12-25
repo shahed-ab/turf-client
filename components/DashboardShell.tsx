@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { BrandLogo } from "@/components/Navbar";
 import { AccessDeniedState } from "@/components/States";
 import { getCurrentUser, logout } from "@/lib/api";
@@ -156,7 +156,7 @@ interface DashboardShellProps {
   children: ReactNode;
 }
 
-export default function DashboardShell({
+function DashboardShellInner({
   role,
   children,
 }: DashboardShellProps) {
@@ -365,5 +365,22 @@ export default function DashboardShell({
         </main>
       </div>
     </div>
+  );
+}
+
+export default function DashboardShell(props: DashboardShellProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background p-8">
+          <div className="mx-auto max-w-6xl space-y-6">
+            <div className="h-9 w-48 animate-pulse rounded-lg bg-surface-muted" />
+            <div className="h-64 animate-pulse rounded-xl bg-surface-muted" />
+          </div>
+        </div>
+      }
+    >
+      <DashboardShellInner {...props} />
+    </Suspense>
   );
 }
